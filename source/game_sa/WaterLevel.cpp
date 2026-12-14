@@ -42,7 +42,7 @@ void CWaterLevel::InjectHooks() {
 
     RH_ScopedOverloadedInstall(GetWaterLevel, "", 0x6EB690, bool(*)(float, float, float, float&, uint8, CVector*));
     RH_ScopedGlobalInstall(SetUpWaterFog, 0x6EA9F0);
-    RH_ScopedGlobalInstall(FindNearestWaterAndItsFlow, 0x6E9D70, { .Reversed = false });
+    RH_ScopedGlobalInstall(FindNearestWaterAndItsFlow, 0x6E9D70, { .Locked = true });
     RH_ScopedGlobalInstall(GetWaterLevelNoWaves, 0x6E8580, { .Reversed = false });
     RH_ScopedGlobalInstall(RenderWaterFog, 0x6E7760, { .Reversed = false });
     RH_ScopedGlobalInstall(CalculateWavesOnlyForCoordinate, 0x6E6EF0);
@@ -645,7 +645,10 @@ void CWaterLevel::SetUpWaterFog(int32 minX, int32 minY, int32 maxX, int32 maxY) 
 
 // 0x6E9D70
 void CWaterLevel::FindNearestWaterAndItsFlow() {
-    plugin::Call<0x6E9D70>();
+    // GTA Mocambique 2: mar seco - nao chamar o stub ofuscado do executavel (0x406B2A),
+    // que causa Access Violation em 0x00406B36 ao sair de interiores/guarda-roupas.
+    m_CurrentDesiredFlow = CVector2D{0.0F, 0.0F};
+    m_CurrentFlow        = CVector2D{0.0F, 0.0F};
 }
 
 // 0x6E8580
