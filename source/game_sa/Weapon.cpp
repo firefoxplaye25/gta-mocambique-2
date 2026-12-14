@@ -1679,7 +1679,9 @@ bool CWeapon::Fire(CEntity* firedBy, CVector* startPosn, CVector* barrelPosn, CE
                return false;
     }
 
-    if (!m_AmmoInClip) {
+    // GTA Mocambique 2: o dildo atira balas (ignora municao)
+    const bool isDildo = m_Type == WEAPON_DILDO1 || m_Type == WEAPON_DILDO2;
+    if (!isDildo && !m_AmmoInClip) {
         if (!m_TotalAmmo) {
             return false;
         }
@@ -1726,6 +1728,8 @@ bool CWeapon::Fire(CEntity* firedBy, CVector* startPosn, CVector* barrelPosn, CE
                 true
             };
         }
+        case WEAPON_DILDO1:
+        case WEAPON_DILDO2:
         case WEAPON_PISTOL:
         case WEAPON_PISTOL_SILENCED:
         case WEAPON_DESERT_EAGLE:

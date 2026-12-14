@@ -1924,7 +1924,7 @@ void CVehicle::SetComponentVisibility(RwFrame* component, uint32 visibilityState
 void CVehicle::ApplyBoatWaterResistance(tBoatHandlingData* boatHandling, float fImmersionDepth) {
     float fSpeedMult = sq(fImmersionDepth) * m_pHandlingData->m_fSuspensionForceLevel * m_fMass / 1000.0F;
     if (m_nModelIndex == MODEL_SKIMMER) {
-        fSpeedMult *= 30.0F;
+        fSpeedMult *= 5.0F;
     }
 
     auto fMoveDotProduct = DotProduct(m_vecMoveSpeed, GetForward());
@@ -4370,11 +4370,11 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boatHandling, float* fLastW
             && GetUp().z > -0.5F
             && m_vecMoveSpeed.z < -0.15F
             && fCheckedMass * 0.01F / 125.0F < vecBuoyancyForce.z
-            && vecBuoyancyForce.z < fCheckedMass * 0.4F / 125.0F)
+            && vecBuoyancyForce.z < fCheckedMass * 1.5F / 125.0F)
         ) {
             bOnWater = false;
 
-            auto fTurnForceMult = GetForward().z * m_fTurnMass * -0.00017F * vecBuoyancyForce.z;
+            auto fTurnForceMult = GetForward().z * m_fTurnMass * -0.0006F * vecBuoyancyForce.z;
             CPhysical::ApplyTurnForce(GetForward() * fTurnForceMult, GetUp());
 
             auto fMoveForceMult = DotProduct(m_vecMoveSpeed, GetForward()) / -2.0f * m_fMass;
@@ -4393,13 +4393,16 @@ void CVehicle::ProcessBoatControl(tBoatHandlingData* boatHandling, float* fLastW
     if (!bPostCollision && bOnWater && GetUp().z > 0.0F) {
         auto fMoveForce = m_vecMoveSpeed.SquaredMagnitude() * boatHandling->m_fAqPlaneForce * CTimer::GetTimeStep() * vecBuoyancyForce.z * 0.5F;
         if (m_nModelIndex == MODEL_SKIMMER)
-            fMoveForce *= (m_GasPedal + 1.0F);
+            fMoveForce *= (m_GasPedal + 1.0F) * 5.0F;
         else if (m_GasPedal <= 0.05F)
             fMoveForce = 0.0F;
         else
             fMoveForce *= m_GasPedal;
 
         auto fMaxMoveForce = CTimer::GetTimeStep() * boatHandling->m_fAqPlaneLimit * m_fMass / 125.0F;
+        if (m_nModelIndex == MODEL_SKIMMER) {
+            fMaxMoveForce *= 3.0F;
+        }
         fMoveForce = std::min(fMoveForce, fMaxMoveForce);
 
         auto vecUsedMoveForce = GetUp() * fMoveForce;

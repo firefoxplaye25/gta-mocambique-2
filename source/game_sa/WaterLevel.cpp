@@ -613,7 +613,8 @@ bool CWaterLevel::GetWaterLevel(float x, float y, float z, float& pOutWaterLevel
 
     AddWaveToResult(x, y, &pOutWaterLevel, smallWaves, bigWaves, pVecNormals);
 
-    return true;
+    // GTA Mocambique 2: secaram o mar - nunca reporta agua
+    return false;
 }
 
 // 0x6EA9F0

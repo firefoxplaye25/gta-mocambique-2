@@ -175,9 +175,9 @@ void cBuoyancy::PreCalcSetup(CPhysical* entity, float fBuoyancy)
         case MODEL_SKIMMER: //460
             m_vecBoundingMin.x *= 0.3F;
             m_vecBoundingMin.y = m_vecBoundingMax.y * -0.6F;
-            m_vecBoundingMin.z -= 0.1F;
+            m_vecBoundingMin.z -= 0.4F;
             m_vecBoundingMax.x *= 0.3F;
-            m_vecBoundingMax.y *= 1.4F;
+            m_vecBoundingMax.y *= 1.9F;
             break;
         default:
             if (entity->GetIsTypeVehicle() && vehicle->IsSubHeli()) {

@@ -69,3 +69,8 @@ compile_commands.json
 
 ## TODO: These files can be put into a better place?
 /source/libs/imgui/*
+
+# GTA Moçambique 2 - assets locais pesados
+/GTA San Andreas/
+/music/
+/PROMPT.txt

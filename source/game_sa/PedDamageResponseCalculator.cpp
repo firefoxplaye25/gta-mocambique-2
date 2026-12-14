@@ -278,6 +278,15 @@ void CPedDamageResponseCalculator::ComputeDamageResponse(CPed* ped, CPedDamageRe
 
     AccountForPedDamageStats(ped, response);
     AccountForPedArmour(ped, response);
+    // GTA Mocambique 2: soco de pedestre as vezes eh super forte
+    if (    m_pDamager
+        && m_pDamager->GetIsTypePed()
+        && m_pDamager != FindPlayerPed()
+        && m_weaponType == WEAPON_UNARMED
+        && CGeneral::GetRandomNumber() % 100 < 15
+    ) {
+        response.m_fDamageHealth *= 40.0f;
+    }
     ComputeWillKillPed(ped, response, bSpeak);
 
     if (m_pDamager && (m_pDamager == FindPlayerPed() || m_pDamager == FindPlayerVehicle())) {
