@@ -649,6 +649,8 @@ void CWaterLevel::FindNearestWaterAndItsFlow() {
     // que causa Access Violation em 0x00406B36 ao sair de interiores/guarda-roupas.
     m_CurrentDesiredFlow = CVector2D{0.0F, 0.0F};
     m_CurrentFlow        = CVector2D{0.0F, 0.0F};
+    TheCamera.m_fDistanceToWater = 100'000.0F;
+    TheCamera.m_fHeightOfNearestWater = 0.0F;
 }
 
 // 0x6E8580

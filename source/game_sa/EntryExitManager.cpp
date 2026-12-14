@@ -42,7 +42,7 @@ void CEntryExitManager::Init() {
     ms_entryExitStackPosn = 0;
     ms_bBurglaryHousesEnabled = false;
 
-    mp_poolEntryExits = new CEntryExitsPool(400u, "Entry exits");
+    mp_poolEntryExits = new CEntryExitsPool(1000u, "Entry exits");
     mp_poolEntryExits->SetDealWithNoMemory(true);
 }
 
@@ -160,6 +160,12 @@ void CEntryExitManager::AddEntryExitToStack(CEntryExit* enex) {
     if (ms_entryExitStackPosn > 0 && ms_entryExitStack[ms_entryExitStackPosn - 1] == enex) {
         ms_entryExitStackPosn--;
     } else if (enex->m_Area != AREA_CODE_NORMAL_WORLD) {
+        if (ms_entryExitStackPosn >= std::size(ms_entryExitStack)) {
+            for (auto i = 0u; i + 1 < std::size(ms_entryExitStack); i++) {
+                ms_entryExitStack[i] = ms_entryExitStack[i + 1];
+            }
+            ms_entryExitStackPosn = std::size(ms_entryExitStack) - 1;
+        }
         ms_entryExitStack[ms_entryExitStackPosn++] = enex;
     } else {
         ms_entryExitStackPosn = 0;
@@ -191,11 +197,7 @@ int32 CEntryExitManager::AddOne(
 ) {
     const auto ptr = mp_poolEntryExits->New();
     if (!ptr) {
-#ifdef FIX_BUGS
         return -1;
-#else
-        return 0; // Returns an actually valid index, not good
-#endif
     }
 
     const auto enex = new (ptr) CEntryExit{
@@ -408,7 +410,9 @@ bool CEntryExitManager::WeAreInInteriorTransition() {
 // 0x5D55C0
 bool CEntryExitManager::Load() {
     // Load entry exit stack
-    CGenericGameStorage::LoadDataFromWorkBuffer(ms_entryExitStackPosn);
+    uint32 numStackEntries{};
+    CGenericGameStorage::LoadDataFromWorkBuffer(numStackEntries);
+    ms_entryExitStackPosn = std::min<uint32>(numStackEntries, std::size(ms_entryExitStack));
     for (auto i = 0u; i < ms_entryExitStackPosn; i++) {
         uint16 enexIdx{};
         CGenericGameStorage::LoadDataFromWorkBuffer(enexIdx);
@@ -444,6 +448,7 @@ bool CEntryExitManager::Load() {
 // 0x5D5970
 bool CEntryExitManager::Save() {
     // Save entry exit stack
+    ms_entryExitStackPosn = std::min<uint32>(ms_entryExitStackPosn, std::size(ms_entryExitStack));
     CGenericGameStorage::SaveDataToWorkBuffer(ms_entryExitStackPosn);
     for (auto&& enex : std::span{ ms_entryExitStack, ms_entryExitStackPosn}) {
         CGenericGameStorage::SaveDataToWorkBuffer<uint16>(mp_poolEntryExits->GetIndex(enex));

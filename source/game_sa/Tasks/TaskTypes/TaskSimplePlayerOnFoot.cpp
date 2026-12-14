@@ -204,11 +204,21 @@ void CTaskSimplePlayerOnFoot::ProcessPlayerWeapon(CPlayerPed* player) {
     if (weaponInfo->m_nWeaponFire == WEAPON_FIRE_MELEE) {
         // GTA Mocambique 2: o dildo atira balas em vez de bater
         if (weaponType == WEAPON_DILDO1 || weaponType == WEAPON_DILDO2) {
-            if (pad->MeleeAttackJustDown(player->m_pTargetedObject || pad->GetTarget())) {
-                auto& dildoWeapon = player->GetActiveWeapon();
+            if (auto* const secondaryTask = taskManager->GetTaskSecondary(TASK_SECONDARY_ATTACK)) {
+                secondaryTask->MakeAbortable(player, ABORT_PRIORITY_URGENT, nullptr);
+                taskManager->SetTaskSecondary(nullptr, TASK_SECONDARY_ATTACK);
+            }
+
+            auto& dildoWeapon = player->GetActiveWeapon();
+            if (dildoWeapon.m_State != WEAPONSTATE_READY) {
                 dildoWeapon.m_State = WEAPONSTATE_READY;
+                dildoWeapon.m_TimeForNextShotMs = 0;
+            }
+
+            if (pad->MeleeAttackJustDown(player->m_pTargetedObject || pad->GetTarget())) {
                 dildoWeapon.Fire(player, nullptr, nullptr, player->m_pTargetedObject, nullptr, nullptr);
                 dildoWeapon.m_State = WEAPONSTATE_READY;
+                dildoWeapon.m_TimeForNextShotMs = 0;
             }
             return;
         }

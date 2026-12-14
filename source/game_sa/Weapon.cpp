@@ -1918,6 +1918,12 @@ bool CWeapon::Fire(CEntity* firedBy, CVector* startPosn, CVector* barrelPosn, CE
 
         m_State = WEAPONSTATE_FIRING;
 
+        if (isDildo) {
+            m_State = WEAPONSTATE_READY;
+            m_TimeForNextShotMs = CTimer::GetTimeInMS();
+            return true;
+        }
+
         if (!m_AmmoInClip) { // 0x7428FB
             if (m_TotalAmmo) {
                 m_State = WEAPONSTATE_RELOADING;

@@ -7,6 +7,7 @@
 #pragma once
 
 #include <extensions/utility.hpp>
+#include <utility>
 #include "PtrListDoubleLink.h"
 #include "PtrNodeDoubleLink.h"
 #include "Sector.h"
@@ -339,6 +340,12 @@ public:
     */
     template<std::predicate<int32, int32> Fn>
     static bool IterateSectors(int32 minX, int32 minY, int32 maxX, int32 maxY, Fn&& fn) {
+        if (minX > maxX) {
+            std::swap(minX, maxX);
+        }
+        if (minY > maxY) {
+            std::swap(minY, maxY);
+        }
         assert(maxX >= minX && maxY >= minY);
 
         for (auto y = minY; y <= maxY; ++y) {

@@ -1217,7 +1217,10 @@ void CFileLoader::LoadEntryExit(const char* line) {
         name
     );
     auto enex = CEntryExitManager::GetInSlot(enexPoolIdx);
-    assert(enex);
+    if (!enex) {
+        NOTSA_LOG_WARN("Failed to allocate entry-exit '{}'", name ? name : "");
+        return;
+    }
 
     enum Flags {
         UNKNOWN_INTERIOR      = 1 << 0,

@@ -176,12 +176,26 @@ notsa::Logging::Logging() {
     // See https://github.com/gabime/spdlog/wiki/3.-Custom-formatting#pattern-flags
     spdlog::set_pattern("%^[%l][%H:%M:%S.%e][%s:%#]: %v%$");
     spdlog::enable_backtrace(128);
-    spdlog::set_level(spdlog::level::debug);
 
-    m_sinks.emplace_back(std::make_shared<spdlog::sinks::basic_file_sink_mt>("logs/log.log"));
-    m_sinks.emplace_back(std::make_shared<spdlog::sinks::stdout_color_sink_mt>());
+    const auto fileSink = std::make_shared<spdlog::sinks::basic_file_sink_mt>("logs/log.log");
+    const auto consoleSink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+#ifdef _DEBUG
+    fileSink->set_level(spdlog::level::trace);
+    consoleSink->set_level(spdlog::level::trace);
+#else
+    fileSink->set_level(spdlog::level::info);
+    consoleSink->set_level(spdlog::level::err);
+#endif
+    m_sinks.emplace_back(fileSink);
+    m_sinks.emplace_back(consoleSink);
 
-    spdlog::set_default_logger(Create("default"));
+    const auto defaultLogger = Create("default");
+#ifdef _DEBUG
+    defaultLogger->set_level(spdlog::level::debug);
+#else
+    defaultLogger->set_level(spdlog::level::info);
+#endif
+    spdlog::set_default_logger(defaultLogger);
     spdlog::flush_every(100ms);
 
     SetUnhandledExceptionFilter(WindowsExceptionHandler);
